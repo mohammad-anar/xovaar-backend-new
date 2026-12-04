@@ -50,7 +50,7 @@ export const seedAdmin = async () => {
           storeName: "XOVAAR",
           storeTagline: "Aura Streetwear & Minimalist Luxury",
           supportEmail: "support@xovaar.com",
-          supportPhone: "+880 1620-396130",
+          supportPhone: "01620379613",
           currency: "BDT (৳)",
           insideDhakaShipping: 70,
           outsideDhakaShipping: 130,
