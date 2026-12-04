@@ -2,17 +2,17 @@ import prisma from "../../config/prisma";
 import { OrderStatus } from "@prisma/client";
 
 const getDashboardOverview = async () => {
-  const [totalOrders, pendingOrders, nonCanceledOrders, lowStockProducts, recentOrders] =
+  const [totalOrders, pendingOrders, revenueAgg, lowStockProducts, recentOrders] =
     await Promise.all([
       prisma.order.count(),
       prisma.order.count({ where: { status: OrderStatus.PENDING } }),
-      prisma.order.findMany({
+      prisma.order.aggregate({
         where: {
           status: {
             notIn: [OrderStatus.CANCELED, OrderStatus.RETURNED],
           },
         },
-        select: { total: true },
+        _sum: { total: true },
       }),
       prisma.product?.count({
         where: {
@@ -30,7 +30,7 @@ const getDashboardOverview = async () => {
       }),
     ]);
 
-  const totalRevenue = nonCanceledOrders.reduce((sum, order) => sum + order.total, 0);
+  const totalRevenue = revenueAgg._sum.total ?? 0;
 
   return {
     totalRevenue,
@@ -42,8 +42,12 @@ const getDashboardOverview = async () => {
 };
 
 const getSalesAnalytics = async () => {
+  const twelveMonthsAgo = new Date();
+  twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+
   const [allOrders, categories, products] = await Promise.all([
     prisma.order.findMany({
+      where: { createdAt: { gte: twelveMonthsAgo } },
       orderBy: { createdAt: "asc" },
       select: {
         total: true,

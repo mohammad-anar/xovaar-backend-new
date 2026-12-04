@@ -19,6 +19,15 @@ setInterval(() => {
   }
 }, 60 * 1000).unref();
 
+const scanAndDeleteKeys = async (redis: any, pattern: string): Promise<void> => {
+  const stream = redis.scanStream({ match: pattern, count: 100 });
+  for await (const keys of stream) {
+    if (Array.isArray(keys) && keys.length > 0) {
+      await redis.del(...keys);
+    }
+  }
+};
+
 export const CacheService = {
   get: async (key: string): Promise<any | null> => {
     const redis = getRedisClient();
@@ -76,13 +85,10 @@ export const CacheService = {
         }
       }
 
-      // Clear matching keys from Redis
+      // Clear matching keys from Redis non-blockingly using SCAN
       if (redis) {
         try {
-          const keys = await redis.keys(`*${cleanPrefix}*`);
-          if (keys.length > 0) {
-            await redis.del(...keys);
-          }
+          await scanAndDeleteKeys(redis, `*${cleanPrefix}*`);
         } catch (err) {
           console.warn(`[XOVAAR Cache] Redis invalidation error for prefix "${prefix}":`, err);
         }
@@ -95,10 +101,7 @@ export const CacheService = {
     const redis = getRedisClient();
     if (redis) {
       try {
-        const keys = await redis.keys("xovaar:cache:*");
-        if (keys.length > 0) {
-          await redis.del(...keys);
-        }
+        await scanAndDeleteKeys(redis, "xovaar:cache:*");
       } catch (err) {
         console.warn("[XOVAAR Cache] Redis flush error:", err);
       }

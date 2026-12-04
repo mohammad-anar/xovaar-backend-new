@@ -110,6 +110,10 @@ model Product {
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
 
+  @@index([isDeleted, createdAt])
+  @@index([categoryId, isDeleted])
+  @@index([subCategory, isDeleted])
+  @@index([sku])
   @@map("products")
 }
 
@@ -134,6 +138,9 @@ model Order {
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
   @@map("orders")
 }
 
@@ -197,6 +204,7 @@ model Banner {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  @@index([isActive, order, createdAt])
   @@map("banners")
 }
 
@@ -229,5 +237,6 @@ model CommunityPost {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([isActive, order, createdAt])
   @@map("community_posts")
 }

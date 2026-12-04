@@ -24,7 +24,7 @@ router.post(
 router.post(
   "/",
   authGuard(UserRole.ADMIN),
-  invalidateCache(["product", "analytic"]),
+  invalidateCache(["product", "analytic", "categor"]),
   validateRequest(ProductValidation.createProductZodSchema),
   ProductController.createProduct
 );
@@ -32,7 +32,7 @@ router.post(
 router.patch(
   "/:id",
   authGuard(UserRole.ADMIN),
-  invalidateCache(["product", "analytic"]),
+  invalidateCache(["product", "analytic", "categor"]),
   validateRequest(ProductValidation.updateProductZodSchema),
   ProductController.updateProduct
 );
@@ -40,7 +40,7 @@ router.patch(
 router.delete(
   "/:id",
   authGuard(UserRole.ADMIN),
-  invalidateCache(["product", "analytic"]),
+  invalidateCache(["product", "analytic", "categor"]),
   ProductController.deleteProduct
 );
 
