@@ -16,33 +16,56 @@ export const globalErrorHandler: ErrorRequestHandler = (
 
   if (error instanceof ZodError) {
     statusCode = 400;
-    message = "Validation Error";
     errorMessages = error.issues.map((issue) => ({
       path: issue.path[issue.path.length - 1],
       message: issue.message,
     }));
+    message = errorMessages[0]?.message || "Validation failed. Please check your inputs.";
   } else if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    console.error("[Prisma Known Error]", error);
     if (error.code === "P2002") {
       statusCode = 409;
-      const target = (error.meta?.target as string) || "Field";
-      message = `${target} already exists. Duplicate value not allowed.`;
+      const target = (error.meta?.target as string) || "Record";
+      message = `${target} already exists. Please use a unique value.`;
     } else if (error.code === "P2025") {
       statusCode = 404;
-      message = (error.meta?.cause as string) || "Record not found.";
+      message = "Requested record was not found.";
+    } else {
+      statusCode = 400;
+      message = "Could not process the database request. Please try again.";
     }
+    errorMessages = [{ path: "", message }];
+  } else if (error instanceof Prisma.PrismaClientValidationError) {
+    console.error("[Prisma Validation Error]", error);
+    statusCode = 400;
+    message = "Invalid request data. Please check your inputs and try again.";
+    errorMessages = [{ path: "", message }];
+  } else if (
+    error instanceof Prisma.PrismaClientInitializationError ||
+    error instanceof Prisma.PrismaClientUnknownRequestError ||
+    error instanceof Prisma.PrismaClientRustPanicError
+  ) {
+    console.error("[Prisma Connection/Engine Error]", error);
+    statusCode = 500;
+    message = "Database service is temporarily unavailable. Please try again shortly.";
+    errorMessages = [{ path: "", message }];
   } else if (error instanceof ApiError) {
     statusCode = error.statusCode;
     message = error.message;
     errorMessages = error.message ? [{ path: "", message: error.message }] : [];
   } else if (error?.name === "TokenExpiredError") {
     statusCode = 401;
-    message = "JWT token has expired";
+    message = "Your session has expired. Please log in again.";
+    errorMessages = [{ path: "", message }];
   } else if (error?.name === "JsonWebTokenError") {
     statusCode = 401;
-    message = "Invalid JWT token";
-  } else if (error instanceof Error) {
-    message = error.message;
-    errorMessages = error.message ? [{ path: "", message: error.message }] : [];
+    message = "Invalid authentication session. Please log in again.";
+    errorMessages = [{ path: "", message }];
+  } else {
+    console.error("[Unhandled Server Error]", error);
+    statusCode = 500;
+    message = "Something went wrong on our end. Please try again.";
+    errorMessages = [{ path: "", message }];
   }
 
   res.status(statusCode).json({
