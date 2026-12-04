@@ -292,10 +292,21 @@ const updateOrderStatus = async (id: string, status: OrderStatus) => {
   return updated;
 };
 
+const deleteOrder = async (id: string) => {
+  const existing = await prisma.order.findUnique({ where: { id } });
+  if (!existing) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  const deleted = await prisma.order.delete({ where: { id } });
+  return deleted;
+};
+
 export const OrderService = {
   createOrder,
   getAllOrders,
   getOrderByNumberOrId,
   getMyOrders,
   updateOrderStatus,
+  deleteOrder,
 };

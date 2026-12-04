@@ -39,4 +39,11 @@ router.patch(
   OrderController.updateOrderStatus
 );
 
+router.delete(
+  "/:id",
+  authGuard(UserRole.ADMIN),
+  invalidateCache(["order", "invoice", "analytic"]),
+  OrderController.deleteOrder
+);
+
 export default router;
