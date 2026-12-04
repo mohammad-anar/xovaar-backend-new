@@ -14,6 +14,7 @@ const createOrderZodSchema = z.object({
       .array(
         z.object({
           productId: z.string().optional(),
+          sku: z.string().optional().nullable(),
           title: z.string({ required_error: "Item title is required" }),
           price: z.number({ required_error: "Item price is required" }).positive(),
           imageUrl: z.string().optional(),

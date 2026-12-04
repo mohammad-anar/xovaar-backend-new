@@ -30,6 +30,7 @@ const generateUniqueSlug = async (title: string, excludeId?: string): Promise<st
 
 const createProduct = async (payload: {
   title: string;
+  sku?: string | null;
   price: number;
   originalPrice?: number | null;
   imageUrl: string;
@@ -52,12 +53,23 @@ const createProduct = async (payload: {
     throw new ApiError(404, "Selected category not found");
   }
 
+  const cleanSku = payload.sku?.trim() || null;
+  if (cleanSku) {
+    const duplicateSku = await prisma.product?.findFirst({
+      where: { sku: cleanSku, isDeleted: false },
+    });
+    if (duplicateSku) {
+      throw new ApiError(409, `SKU "${cleanSku}" already exists. Please use a unique SKU.`);
+    }
+  }
+
   const slug = await generateUniqueSlug(payload.title);
 
   const product = await prisma.product?.create({
     data: {
       title: payload.title,
       slug,
+      sku: cleanSku,
       price: payload.price,
       originalPrice: payload.originalPrice ?? null,
       imageUrl: payload.imageUrl,
@@ -185,6 +197,7 @@ const updateProduct = async (
   id: string,
   payload: {
     title?: string;
+    sku?: string | null;
     price?: number;
     originalPrice?: number | null;
     imageUrl?: string;
@@ -209,6 +222,19 @@ const updateProduct = async (
 
   if (payload.title && payload.title !== existing.title) {
     updateData.slug = await generateUniqueSlug(payload.title, id);
+  }
+
+  if (payload.sku !== undefined) {
+    const cleanSku = payload.sku?.trim() || null;
+    if (cleanSku) {
+      const duplicateSku = await prisma.product?.findFirst({
+        where: { sku: cleanSku, isDeleted: false, NOT: { id } },
+      });
+      if (duplicateSku) {
+        throw new ApiError(409, `SKU "${cleanSku}" already exists. Please use a unique SKU.`);
+      }
+    }
+    updateData.sku = cleanSku;
   }
 
   if (payload.categoryId) {

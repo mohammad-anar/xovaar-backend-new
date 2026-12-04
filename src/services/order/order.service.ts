@@ -19,6 +19,7 @@ export interface ICreateOrderPayload {
   isManual?: boolean;
   items: Array<{
     productId?: string;
+    sku?: string | null;
     title: string;
     price: number;
     imageUrl?: string;
@@ -114,6 +115,21 @@ const processOrderCreationDirect = async (payload: ICreateOrderPayload) => {
     };
   }
 
+  // Resolve product SKUs from DB when productId is present
+  const productIds = payload.items
+    .map((i) => i.productId)
+    .filter((id): id is string => Boolean(id && /^[0-9a-fA-F]{24}$/.test(id)));
+  const productSkuMap = new Map<string, string | null>();
+  if (productIds.length > 0) {
+    const dbProducts = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true, sku: true },
+    });
+    for (const p of dbProducts) {
+      productSkuMap.set(p.id, p.sku);
+    }
+  }
+
   // Create order and invoice
   const order = await prisma.order.create({
     data: {
@@ -133,6 +149,7 @@ const processOrderCreationDirect = async (payload: ICreateOrderPayload) => {
       items: {
         create: payload.items.map((item) => ({
           productId: item.productId || null,
+          sku: item.sku || (item.productId ? productSkuMap.get(item.productId) || null : null),
           title: item.title,
           price: item.price,
           imageUrl: item.imageUrl || null,

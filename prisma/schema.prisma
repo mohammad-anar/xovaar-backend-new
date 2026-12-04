@@ -91,6 +91,7 @@ model Product {
   id                String      @id @default(auto()) @map("_id") @db.ObjectId
   title             String
   slug              String      @unique
+  sku               String?
   price             Float
   originalPrice     Float?
   imageUrl          String
@@ -141,6 +142,7 @@ model OrderItem {
   orderId   String   @db.ObjectId
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId String?  @db.ObjectId
+  sku       String?
   title     String
   price     Float
   imageUrl  String?

@@ -9,6 +9,7 @@ const nonDataUrlString = z
 const createProductZodSchema = z.object({
   body: z.object({
     title: z.string({ required_error: "Product title is required" }).min(3, "Title must be at least 3 characters"),
+    sku: z.string().trim().optional().nullable(),
     price: z.number({ required_error: "Price is required" }).positive("Price must be greater than 0"),
     originalPrice: z.number().positive().optional().nullable(),
     imageUrl: nonDataUrlString,
@@ -27,6 +28,7 @@ const createProductZodSchema = z.object({
 const updateProductZodSchema = z.object({
   body: z.object({
     title: z.string().min(3).optional(),
+    sku: z.string().trim().optional().nullable(),
     price: z.number().positive().optional(),
     originalPrice: z.number().positive().optional().nullable(),
     imageUrl: nonDataUrlString.optional(),
