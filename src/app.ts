@@ -1,5 +1,6 @@
 import express, { Application, Request, Response } from "express";
 import cors from "cors";
+import compression from "compression";
 import cookieParser from "cookie-parser";
 import path from "path";
 import router from "./routes";
@@ -9,6 +10,9 @@ import rateLimiter from "./middlewares/rateLimiter";
 import config from "./config";
 
 const app: Application = express();
+
+// Enable gzip/deflate compression for all API responses
+app.use(compression());
 
 // Global Sliding Window Rate Limiter
 app.use(rateLimiter);
