@@ -17,7 +17,15 @@ export const seedAdmin = async () => {
     });
 
     if (existingAdmin) {
-      console.log(`ℹ️ [XOVAAR Seed] Admin account already exists (${existingAdmin.email}). Skipping auto-seed.`);
+      if (existingAdmin.isDeleted || existingAdmin.status !== "ACTIVE") {
+        await prisma.user.update({
+          where: { id: existingAdmin.id },
+          data: { isDeleted: false, status: "ACTIVE" },
+        });
+        console.log(`✅ [XOVAAR Seed] Restored protected Admin account (${existingAdmin.email}).`);
+      } else {
+        console.log(`ℹ️ [XOVAAR Seed] Admin account already exists (${existingAdmin.email}). Skipping auto-seed.`);
+      }
     } else {
       const hashedPassword = await bcrypt.hash("12345678", 12);
       await prisma.user.create({

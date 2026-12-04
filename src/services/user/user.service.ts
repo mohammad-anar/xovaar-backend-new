@@ -217,6 +217,10 @@ const updateUserStatus = async (id: string, status: UserStatus) => {
     throw new ApiError(404, "User not found");
   }
 
+  if (user.role === "ADMIN" && status !== "ACTIVE") {
+    throw new ApiError(403, "Admin accounts cannot be deactivated or blocked.");
+  }
+
   const updated = await prisma.user.update({
     where: { id },
     data: { status },
@@ -238,6 +242,10 @@ const softDeleteUser = async (id: string) => {
 
   if (!user) {
     throw new ApiError(404, "User not found");
+  }
+
+  if (user.role === "ADMIN") {
+    throw new ApiError(403, "Admin accounts are protected and cannot be deleted.");
   }
 
   const updated = await prisma.user.update({
