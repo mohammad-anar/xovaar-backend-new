@@ -7,6 +7,7 @@ import OrderRoutes from "../services/order/order.route";
 import InvoiceRoutes from "../services/invoice/invoice.route";
 import WishlistRoutes from "../services/wishlist/wishlist.route";
 import BannerRoutes from "../services/banner/banner.route";
+import CommunityRoutes from "../services/community/community.route";
 import SettingsRoutes from "../services/settings/settings.route";
 import AnalyticsRoutes from "../services/analytics/analytics.route";
 
@@ -44,6 +45,10 @@ const moduleRoutes = [
   {
     path: "/banners",
     route: BannerRoutes,
+  },
+  {
+    path: "/xovaar-community",
+    route: CommunityRoutes,
   },
   {
     path: "/settings",

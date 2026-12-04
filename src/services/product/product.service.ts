@@ -1,6 +1,7 @@
 import slugify from "slugify";
 import prisma from "../../config/prisma";
 import ApiError from "../../utils/ApiError";
+import { deleteUploadFile } from "../../utils/fileHelper";
 
 export interface IProductFilterOptions {
   category?: string;
@@ -224,6 +225,19 @@ const updateProduct = async (
     data: updateData,
     include: { category: true },
   });
+
+  // Delete old /uploads images that are no longer referenced by this product
+  const oldUrls = new Set<string>(
+    [existing.imageUrl, ...(existing.images || [])].filter(Boolean) as string[]
+  );
+  const newUrls = new Set<string>(
+    [updated?.imageUrl, ...(updated?.images || [])].filter(Boolean) as string[]
+  );
+  for (const oldUrl of oldUrls) {
+    if (!newUrls.has(oldUrl)) {
+      await deleteUploadFile(oldUrl);
+    }
+  }
 
   return updated;
 };
