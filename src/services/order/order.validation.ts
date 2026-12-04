@@ -4,7 +4,7 @@ const createOrderZodSchema = z.object({
   body: z.object({
     customerName: z.string({ required_error: "Customer name is required" }).min(2),
     phoneNumber: z.string({ required_error: "Phone number is required" }).min(10),
-    deliveryAddress: z.string({ required_error: "Delivery address is required" }).min(5),
+    deliveryAddress: z.string({ required_error: "Delivery address is required" }).min(1),
     deliveryNote: z.string().optional(),
     deliveryType: z.enum(["inside", "outside"]).default("inside"),
     deliveryFee: z.number().min(0).default(0),
