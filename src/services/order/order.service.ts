@@ -6,6 +6,7 @@ import prisma from "../../config/prisma";
 import ApiError from "../../utils/ApiError";
 import { OrderStatus, InvoiceStatus } from "@prisma/client";
 import { initOrderQueue, enqueueOrder } from "../../queues/order.queue";
+import { emitNewOrder } from "../../config/socket";
 
 export interface ICreateOrderPayload {
   userId?: string;
@@ -169,6 +170,15 @@ const processOrderCreationDirect = async (payload: ICreateOrderPayload) => {
       items: true,
       invoice: true,
     },
+  });
+
+  // Emit real-time Socket.IO notification to admin dashboard
+  emitNewOrder({
+    id: order.id,
+    orderNumber: order.orderNumber,
+    customerName: order.customerName,
+    total: order.total,
+    createdAt: order.createdAt,
   });
 
   return {

@@ -1,9 +1,10 @@
-import { Server } from "http";
+import http, { Server } from "http";
 import app from "./app";
 import config from "./config";
 import prisma from "./config/prisma";
 import { closeOrderQueue } from "./queues/order.queue";
 import { seedAdmin } from "./helpers/seedHelper";
+import { initSocket } from "./config/socket";
 
 let server: Server;
 
@@ -20,7 +21,10 @@ async function bootstrap() {
       console.warn("⚠️ [XOVAAR] MongoDB not reachable at DATABASE_URL. Please set your real MongoDB URI in backend/.env when ready.");
     }
 
-    server = app.listen(config.port, () => {
+    const httpServer = http.createServer(app);
+    initSocket(httpServer);
+
+    server = httpServer.listen(config.port, () => {
       console.log(`🚀 [XOVAAR] Server is running on port: http://localhost:${config.port}`);
       console.log(`📡 [XOVAAR] API Base Route: http://localhost:${config.port}/api/v1`);
     });
