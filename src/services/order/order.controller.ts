@@ -3,6 +3,7 @@ import catchAsync from "../../utils/catchAsync";
 import sendResponse from "../../utils/sendResponse";
 import { OrderService } from "./order.service";
 import config from "../../config";
+import { sendMetaPurchaseEvent } from "../../helpers/metaCapiHelper";
 
 const createOrder = catchAsync(async (req: Request, res: Response) => {
   // If user is logged in, attach their userId
@@ -13,6 +14,24 @@ const createOrder = catchAsync(async (req: Request, res: Response) => {
   };
 
   const result = await OrderService.createOrder(payload);
+
+  const forwardedFor = req.headers["x-forwarded-for"];
+  const clientIp = Array.isArray(forwardedFor)
+    ? forwardedFor[0]
+    : typeof forwardedFor === "string"
+    ? forwardedFor.split(",")[0].trim()
+    : req.ip;
+
+  void sendMetaPurchaseEvent({
+    orderNumber: result.orderNumber,
+    total: result.total,
+    customerName: result.customerName,
+    phoneNumber: result.phoneNumber,
+    items: result.items || [],
+    clientIp,
+    userAgent: req.headers["user-agent"],
+    sourceUrl: req.headers.referer,
+  });
 
   if (result.auth?.refreshToken) {
     res.cookie("refreshToken", result.auth.refreshToken, {

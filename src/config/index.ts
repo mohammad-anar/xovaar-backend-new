@@ -33,4 +33,9 @@ export default {
     pass: process.env.SMTP_PASS || "",
     from: process.env.SMTP_FROM || '"XOVAAR Security" <ai.anarul4232@gmail.com>',
   },
+  meta: {
+    pixel_id: process.env.META_PIXEL_ID?.trim() || "",
+    capi_access_token: process.env.META_CAPI_ACCESS_TOKEN?.trim() || "",
+    test_event_code: process.env.META_PIXEL_TEST_EVENT_CODE?.trim() || "",
+  },
 };
