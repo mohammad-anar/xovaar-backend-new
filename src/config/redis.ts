@@ -25,6 +25,10 @@ try {
     console.warn("⚠️ [XOVAAR Redis] Redis offline or REDIS_URL not reached. Falling back to in-memory sliding window rate limiter.");
   });
 
+  redisClient.on("ready", () => {
+    isRedisConnected = true;
+  });
+
   redisClient.on("error", () => {
     isRedisConnected = false;
   });

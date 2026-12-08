@@ -2,6 +2,7 @@ import slugify from "slugify";
 import prisma from "../../config/prisma";
 import ApiError from "../../utils/ApiError";
 import { deleteUploadFile } from "../../utils/fileHelper";
+import { CacheService } from "../../middlewares/cache";
 
 export interface IProductFilterOptions {
   category?: string;
@@ -172,6 +173,12 @@ const getNewArrivals = async (limit: number = 8) => {
 };
 
 const getProductBySlugOrId = async (slugOrId: string) => {
+  const cacheKey = `xovaar:product:${slugOrId}`;
+  const cached = await CacheService.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   // Try by slug first
   let product = await prisma.product?.findUnique({
     where: { slug: slugOrId },
@@ -190,6 +197,7 @@ const getProductBySlugOrId = async (slugOrId: string) => {
     throw new ApiError(404, "Product not found");
   }
 
+  await CacheService.set(cacheKey, product, 600);
   return product;
 };
 
@@ -265,6 +273,8 @@ const updateProduct = async (
     }
   }
 
+  await CacheService.invalidate([`product:${id}`, `product:${existing.slug}`, ...(updated?.slug ? [`product:${updated.slug}`] : [])]);
+
   return updated;
 };
 
@@ -279,6 +289,8 @@ const deleteProduct = async (id: string) => {
     where: { id },
     data: { isDeleted: true },
   });
+
+  await CacheService.invalidate([`product:${id}`, `product:${existing.slug}`]);
 
   return deleted;
 };
