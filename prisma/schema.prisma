@@ -240,3 +240,22 @@ model CommunityPost {
   @@index([isActive, order, createdAt])
   @@map("community_posts")
 }
+
+model Blog {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  title            String
+  slug             String   @unique
+  shortDescription String
+  coverImage       String
+  content          String
+  metaTitle        String?
+  metaDescription  String?
+  tags             String[] @default([])
+  isPublished      Boolean  @default(true)
+  authorName       String   @default("XOVAAR Editorial")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isPublished, createdAt])
+  @@map("blogs")
+}
