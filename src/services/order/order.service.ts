@@ -319,6 +319,24 @@ const updateOrderStatus = async (id: string, status: OrderStatus) => {
   return updated;
 };
 
+const updateOrderAddress = async (id: string, deliveryAddress: string) => {
+  const existing = await prisma.order.findUnique({ where: { id } });
+  if (!existing) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  const updated = await prisma.order.update({
+    where: { id },
+    data: { deliveryAddress: deliveryAddress.trim() },
+    include: {
+      items: true,
+      invoice: true,
+    },
+  });
+
+  return updated;
+};
+
 const deleteOrder = async (id: string) => {
   const existing = await prisma.order.findUnique({ where: { id } });
   if (!existing) {
@@ -335,5 +353,6 @@ export const OrderService = {
   getOrderByNumberOrId,
   getMyOrders,
   updateOrderStatus,
+  updateOrderAddress,
   deleteOrder,
 };

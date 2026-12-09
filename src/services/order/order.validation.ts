@@ -43,7 +43,17 @@ const updateOrderStatusZodSchema = z.object({
   }),
 });
 
+const updateOrderAddressZodSchema = z.object({
+  body: z.object({
+    deliveryAddress: z
+      .string({ required_error: "Delivery address is required" })
+      .trim()
+      .min(3, "Delivery address must be at least 3 characters"),
+  }),
+});
+
 export const OrderValidation = {
   createOrderZodSchema,
   updateOrderStatusZodSchema,
+  updateOrderAddressZodSchema,
 };

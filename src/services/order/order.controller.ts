@@ -101,6 +101,16 @@ const updateOrderStatus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateOrderAddress = catchAsync(async (req: Request, res: Response) => {
+  const result = await OrderService.updateOrderAddress(req.params.id, req.body.deliveryAddress);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Order delivery address updated successfully",
+    data: result,
+  });
+});
+
 const deleteOrder = catchAsync(async (req: Request, res: Response) => {
   const result = await OrderService.deleteOrder(req.params.id);
   sendResponse(res, {
@@ -117,5 +127,6 @@ export const OrderController = {
   getOrderByNumberOrId,
   getMyOrders,
   updateOrderStatus,
+  updateOrderAddress,
   deleteOrder,
 };

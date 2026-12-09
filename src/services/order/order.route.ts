@@ -39,6 +39,14 @@ router.patch(
   OrderController.updateOrderStatus
 );
 
+router.patch(
+  "/:id/address",
+  authGuard(UserRole.ADMIN),
+  invalidateCache(["order", "invoice", "analytic"]),
+  validateRequest(OrderValidation.updateOrderAddressZodSchema),
+  OrderController.updateOrderAddress
+);
+
 router.delete(
   "/:id",
   authGuard(UserRole.ADMIN),
